@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cálculo de Férias CLT</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; color: #1c2733; }
+  main { max-width: 560px; margin: 2rem auto; padding: 0 1rem; }
+  .card { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  label { display: block; margin: .9rem 0 .3rem; font-weight: 600; font-size: .92rem; }
+  input { width: 100%; box-sizing: border-box; padding: .6rem; border: 1px solid #c9d3dc; border-radius: 8px; font-size: 1rem; }
+  button { margin-top: 1.2rem; width: 100%; padding: .8rem; border: 0; border-radius: 8px; background: #146c43; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; }
+  td { padding: .45rem 0; border-bottom: 1px solid #e6ebef; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .total td { font-weight: 800; border-bottom: 0; font-size: 1.1rem; }
+  .aviso { font-size: .85rem; color: #5b6b78; margin-top: 1rem; }
+  .erro { color: #b3261e; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Cálculo de férias</h1>
+    <form id="form">
+      <label>Salário bruto mensal (R$) <input id="salario" type="number" step="0.01" min="0" required placeholder="Ex.: 3500"></label>
+      <label>Média mensal de variáveis — horas extras, comissões (R$) <input id="variaveis" type="number" step="0.01" min="0" value="0"></label>
+      <label>Dias de férias gozados <input id="dias" type="number" min="0" max="30" value="30"></label>
+      <label>Dias vendidos (abono pecuniário, máx. 10) <input id="abono" type="number" min="0" max="10" value="0"></label>
+      <label>Dependentes (IRRF) <input id="dependentes" type="number" min="0" value="0"></label>
+      <label>Outros descontos (R$) <input id="outros" type="number" step="0.01" min="0" value="0"></label>
+      <button type="submit">Calcular</button>
+    </form>
+    <div id="resultado"></div>
+    <p class="aviso">Estimativa com as tabelas de INSS e IRRF de 2026. O abono pecuniário e o terço sobre ele não têm desconto de INSS nem de IRRF. O valor final pode variar conforme médias, adiantamento de 13º e descontos da sua folha.</p>
+  </div>
+</main>
+<script src="ferias.js"></script>
+<script>
+  const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const num = (id) => parseFloat(document.getElementById(id).value.replace(",", ".")) || 0;
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const saida = document.getElementById("resultado");
+    try {
+      const r = calcularFerias({
+        salarioBruto: num("salario"),
+        mediaVariaveis: num("variaveis"),
+        diasGozados: num("dias"),
+        diasAbono: num("abono"),
+        dependentes: num("dependentes"),
+        outrosDescontos: num("outros"),
+      });
+      const linhas = [
+        ["Férias", r.ferias],
+        ["Terço constitucional", r.tercoFerias],
+        ...(r.abono > 0 ? [["Abono pecuniário", r.abono], ["Terço sobre o abono", r.tercoAbono]] : []),
+        ["Total bruto", r.totalBruto],
+        ["INSS", -r.inss],
+        ["IRRF", -r.irrf],
+        ...(r.outrosDescontos > 0 ? [["Outros descontos", -r.outrosDescontos]] : []),
+      ];
+      saida.innerHTML =
+        "<table>" +
+        linhas.map(([n, v]) => `<tr><td>${n}</td><td>${fmt(v)}</td></tr>`).join("") +
+        `<tr class="total"><td>Você recebe</td><td>${fmt(r.totalLiquido)}</td></tr></table>`;
+    } catch (erro) {
+      saida.innerHTML = `<p class="erro">${erro.message}</p>`;
+    }
+  });
+</script>
+</body>
+</html>
