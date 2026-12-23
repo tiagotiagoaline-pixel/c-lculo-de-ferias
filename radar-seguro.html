@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d5c">
-<title>Radar Seguro – Protótipo funcional v5</title>
+<title>Radar Seguro – Protótipo funcional v6</title>
 <style>
 :root{--bg:#eef3f7;--fg:#101c26;--mut:#4a5b69;--card:#fff;--line:#d3dbe2;--nv:#0b3d5c;--nv2:#e6eef4;--ac:#c2410c;--rd:#b42318;--rdt:#fdeceb;--gn:#1e7a34;--am:#8a5a00;--sh:0 2px 8px rgba(16,28,38,.10);box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root{--bg:#0d141a;--fg:#e8eef3;--mut:#a3b3bf;--card:#16212a;--line:#2b3b47;--nv:#2b7fb8;--nv2:#1b2c38;--ac:#ff9355;--rdt:#3a1714;--sh:0 2px 8px rgba(0,0,0,.35)}}
@@ -276,8 +276,7 @@ function form(){const T=TP[S.tipo];
  <div class="card">
  <label for="fd">1) O que você viu? *</label>
  <textarea id="fd" rows="3" placeholder="${esc(T.ex)}"></textarea>
- <button type="button" class="lnk" id="mic" onclick="dictate()">🎤 Falar</button>
- <div class="hint" id="michint">Uma frase já basta. Se o 🎤 não abrir aqui, toque no campo e use o microfone do teclado.</div>
+ <div class="hint">Uma frase já basta.</div>
  <label>Foto (opcional)</label>${pbox("form")}
  <div class="fg" style="margin-top:6px">
  <div><label for="fa">2) Área *</label><select id="fa" onchange="fillS()"><option value="">Selecione</option>${Object.keys(AREAS).map(a=>`<option>${a}</option>`).join("")}</select></div>
@@ -300,21 +299,6 @@ function initForm(){const L=lastLoc();
   if(L.s&&AREAS[L.a].includes(L.s)){$("fs").value=L.s;fillL();
    if(L.l&&$("fl"))$("fl").value=L.l;}}
 }
-function dictate(){toast("🎤 Abrindo o microfone…");
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- const fallback=msg=>{$("fd").focus();
-  $("michint").textContent=msg+" Toque no campo acima e use o 🎤 do teclado do celular — funciona igual.";};
- if(!SR){fallback("O ditado direto não abre neste visualizador.");return}
- let rec;try{rec=new SR()}catch(e){fallback("O ditado direto não abriu.");return}
- rec.lang="pt-BR";rec.interimResults=false;rec.maxAlternatives=1;
- $("michint").textContent="🎤 Ouvindo… pode falar.";
- rec.onresult=e=>{const txt=e.results[0][0].transcript;
-  $("fd").value=($("fd").value.trim()?$("fd").value.trim()+" ":"")+txt;
-  $("michint").textContent="Pronto! Confira o texto.";};
- rec.onerror=e=>{fallback(e.error==="not-allowed"||e.error==="service-not-allowed"
-   ?"O microfone foi bloqueado neste visualizador.":"Não consegui ouvir.");};
- rec.onend=()=>{if($("michint").textContent.startsWith("🎤 Ouvindo"))$("michint").textContent="Uma frase já basta.";};
- try{rec.start()}catch(e){fallback("O ditado direto não abriu.")}}
 function pickCat(btn,c){S.cat=c;if($('cats'))$('cats').style.outline='';[...$("cats").children].forEach(b=>b.setAttribute("aria-pressed",b===btn))}
 function pickUrg(btn,k){S.urg=k;[...$("urg").children].forEach(b=>b.setAttribute("aria-pressed",b===btn));
  $("urghint").textContent=k==="agora"?"🔴 Alerta imediato para o gestor e o SESMT. Avise o líder pessoalmente também.":
@@ -371,7 +355,7 @@ function pbox(k){const btn=(id,label,attrs)=>`
  ${btn("cam","📷 Tirar foto",'accept="image/*" capture="environment"')}
  ${btn("gal","🖼 Da galeria",'accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple')}
  </div>
- <div class="hint">Se nada abrir ao tocar, você está na prévia do chat, que bloqueia câmera e microfone. Baixe o arquivo e abra no Chrome.</div>`;}
+ <div class="hint">Se nada abrir ao tocar, você está na prévia do chat, que bloqueia a câmera. Baixe o arquivo e abra no Chrome.</div>`;}
 function drawF(k){const a=S.fotos[k]||[],box=$("ph"+k);if(!box)return;
  box.innerHTML=a.map((u,j)=>`<figure><img src="${u}" alt="Foto ${j+1}" onclick="showPhoto(this.src)"><button type="button" aria-label="Remover foto ${j+1}" onclick="delF('${k}',${j})">×</button></figure>`).join("");}
 function addF(k,el){const a=S.fotos[k]=S.fotos[k]||[];
