@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d5c">
+<title>Radar Seguro – Protótipo funcional v5</title>
+<style>
+:root{--bg:#eef3f7;--fg:#101c26;--mut:#4a5b69;--card:#fff;--line:#d3dbe2;--nv:#0b3d5c;--nv2:#e6eef4;--ac:#c2410c;--rd:#b42318;--rdt:#fdeceb;--gn:#1e7a34;--am:#8a5a00;--sh:0 2px 8px rgba(16,28,38,.10);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0d141a;--fg:#e8eef3;--mut:#a3b3bf;--card:#16212a;--line:#2b3b47;--nv:#2b7fb8;--nv2:#1b2c38;--ac:#ff9355;--rdt:#3a1714;--sh:0 2px 8px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+#shell{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;grid-template-areas:"h" "m" "n"}
+header{grid-area:h;background:linear-gradient(120deg,#082f47,#0b3d5c 55%,#0e5a86);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:6;box-shadow:var(--sh)}
+header .t{flex:1;min-width:0}header b{font-size:19px;display:block;line-height:1.15}header small{display:block;color:#cfe0ec;font-size:12.5px;line-height:1.3}
+header select{font:14px inherit;padding:8px;border-radius:8px;border:0;max-width:128px;background:#fff;color:#101c26}
+.logo{flex:none}.sweep{transform-origin:20px 20px;animation:sw 5s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+.bell{background:#ffffff26;border:0;color:#fff;font-size:20px;width:44px;height:44px;border-radius:50%;position:relative;cursor:pointer;flex:none}
+.bell i{position:absolute;top:0;right:0;background:#e5484d;font:700 11px/18px sans-serif;min-width:18px;border-radius:9px;font-style:normal}
+main{grid-area:m;padding:16px;width:100%;max-width:1060px;margin:0 auto}
+nav{grid-area:n;position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;min-height:58px;border:0;background:none;color:var(--mut);font:600 11px inherit;cursor:pointer;border-top:3px solid transparent;padding:4px 2px;overflow:hidden}
+nav button span{display:block;font-size:20px;line-height:1.15}
+nav button[aria-current=page]{color:var(--nv);border-top-color:var(--ac);background:var(--nv2)}
+@media (min-width:900px){#shell{grid-template-columns:232px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"h h" "n m"}
+nav{position:sticky;top:66px;height:calc(100dvh - 66px);flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:12px 8px;align-self:start}
+nav button{flex:none;display:flex;gap:10px;align-items:center;text-align:left;font-size:15px;padding:10px 14px;border-radius:10px;border-top:0;border-left:4px solid transparent;min-height:48px}
+nav button span{display:inline;font-size:18px}nav button[aria-current=page]{border-left-color:var(--ac)}}
+h2{font-size:23px;margin:0 0 4px;line-height:1.25}h3{font-size:16.5px;margin:0 0 10px}.sl{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--sh)}
+.row{display:grid;gap:12px;margin-bottom:14px}.k4{grid-template-columns:1fr 1fr}.k3{grid-template-columns:repeat(3,1fr)}.k2{grid-template-columns:1fr}.k5{grid-template-columns:1fr 1fr}
+@media (min-width:640px){.k2{grid-template-columns:1fr 1fr}.k4{grid-template-columns:repeat(4,1fr)}.k5{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1000px){.k5{grid-template-columns:repeat(5,1fr)}}
+.kpi{text-align:left;cursor:pointer;font:inherit;color:var(--fg);padding:13px;width:100%}
+.kpi b{display:block;font-size:29px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut);display:block;line-height:1.3}
+.kpi.red b{color:var(--rd)}.kpi.amber b{color:var(--ac)}button.kpi:hover{border-color:var(--nv)}
+.tile{border:0;border-radius:16px;color:#fff;text-align:left;padding:16px;min-height:118px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh)}
+.tile em{font-size:31px;font-style:normal;line-height:1.1}.tile b{font-size:17.5px}.tile small{font-size:13px;opacity:.96;line-height:1.35}
+.tile:hover{filter:brightness(1.12)}.tile:active{transform:scale(.985)}
+.item{border-left:6px solid var(--c);margin-bottom:0}
+.item.crit{border:2px solid var(--rd);border-left-width:8px;background:var(--rdt)}
+.item.over{border-color:var(--ac);border-left-width:8px}
+.ban{background:var(--rd);color:#fff;font:700 13px sans-serif;padding:7px 10px;border-radius:8px;margin:0 0 10px}
+.ban.am{background:var(--ac)}
+.bg{display:inline-block;font:700 12px/1 sans-serif;padding:5px 8px;border-radius:12px;color:#fff;margin:0 4px 4px 0;white-space:nowrap}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin-top:8px}.meta dt{color:var(--mut)}.meta dd{margin:0;overflow-wrap:anywhere}
+.item p{margin:6px 0 0}.ttl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+label{display:block;font-weight:600;margin:14px 0 5px}label:first-child{margin-top:0}
+select,input,textarea{width:100%;font:16px inherit;min-height:46px;padding:10px;border:1.5px solid #7b8b98;border-radius:10px;background:var(--card);color:var(--fg)}
+textarea{resize:vertical}.bad{border-color:var(--rd)!important;outline:2px solid #e5484d55}
+.fg{display:grid;gap:0 14px}@media (min-width:640px){.fg{grid-template-columns:1fr 1fr}.fg .w{grid-column:1/-1}}
+.pick{display:flex;gap:6px}.pick button{flex:1;min-height:48px;border:1.5px solid #7b8b98;border-radius:10px;background:var(--card);color:var(--fg);font:700 16px inherit;cursor:pointer;padding:6px 2px}
+.pick button[aria-pressed=true]{background:var(--nv);color:#fff;border-color:var(--nv)}
+.btn{min-height:48px;border:0;border-radius:11px;background:var(--nv);color:#fff;font:700 15.5px inherit;padding:12px 18px;cursor:pointer}
+.btn.p{background:linear-gradient(120deg,#c2410c,#e05a1a);width:100%;margin-top:18px;font-size:17px;box-shadow:var(--sh)}
+.btn.s{min-height:44px;margin:10px 8px 0 0;font-size:14px;padding:9px 14px}.btn.g{background:var(--gn)}.btn.r{background:var(--rd)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
+.chip{min-height:42px;padding:8px 14px;border:1.5px solid #7b8b98;border-radius:22px;background:var(--card);color:var(--fg);font:600 14px inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--nv);color:#fff;border-color:var(--nv)}
+.opts{display:grid;gap:6px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px;min-height:20px}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}@media (min-width:760px){.flt{grid-template-columns:2fr 1fr 1fr 1fr}}
+.dn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.dn i{width:148px;height:148px;border-radius:50%;flex:none;position:relative}
+.dn i:after{content:"";position:absolute;inset:32px;background:var(--card);border-radius:50%}
+.lg{list-style:none;padding:0;margin:0;flex:1;min-width:190px}.lg li{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.lg u{width:12px;height:12px;border-radius:3px;flex:none;text-decoration:none}
+.br{height:14px;border-radius:5px;background:var(--nv)}
+.trk{background:var(--nv2);border-radius:5px;margin:3px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:8px 7px;text-align:center}th:first-child,td:first-child{text-align:left}
+.tblwrap{overflow-x:auto}
+.lnk{min-height:44px;margin:12px 8px 0 0;padding:8px 14px;border:1.5px solid var(--nv);border-radius:10px;background:transparent;color:var(--nv);font:700 14px inherit;cursor:pointer}
+.tl{list-style:none;margin:0;padding:0 0 0 12px;border-left:3px solid var(--line)}.tl li{margin:0 0 12px;padding-left:12px;position:relative}.tl li:before{content:"";position:absolute;left:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--nv)}
+.tr{display:flex;gap:8px;align-items:flex-end}.tc{flex:1;text-align:center;font-size:12px}.tb{display:flex;gap:3px;align-items:flex-end;height:118px;border-bottom:2px solid var(--line)}.tb i{flex:1;border-radius:3px 3px 0 0;min-height:3px}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ph img{width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.ph figure{margin:0;position:relative}.ph figure button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--rd);color:#fff;font-weight:700;cursor:pointer}
+.pbtn{display:inline-block;min-height:46px;margin-top:8px;padding:11px 15px;border:1.5px dashed var(--nv);border-radius:10px;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--nv)}
+.pbtn input{position:absolute;opacity:0;width:1px;height:1px}.pbtn:focus-within{outline:3px solid #f59e0b;outline-offset:2px}
+.gal img{width:112px;height:112px}
+.note{border-left:5px solid var(--gn);background:var(--nv2);padding:11px 13px;border-radius:8px;margin:12px 0;font-size:14.5px}
+.alert{border-left:5px solid var(--rd);background:var(--rdt);padding:11px 13px;border-radius:8px;margin:12px 0;font-size:15px}
+.prog{height:10px;background:var(--nv2);border-radius:6px;overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;background:var(--gn);border-radius:6px;transition:width .25s}
+.mtx{display:grid;grid-template-columns:repeat(5,34px);gap:3px;margin-top:8px}
+.mtx i{height:26px;border-radius:5px;display:grid;place-items:center;font:700 11px sans-serif;color:#fff;font-style:normal;opacity:.55}
+.mtx i.sel{opacity:1;outline:3px solid var(--fg);outline-offset:1px}
+.switch{display:flex;gap:10px;align-items:flex-start;background:var(--nv2);border-radius:12px;padding:12px;margin-top:14px;cursor:pointer}
+.switch input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px}.switch b{display:block}.switch small{color:var(--mut);display:block;line-height:1.35}
+.done{text-align:center;padding:28px 18px}.done .big{font-size:56px;line-height:1}.done .num{font-size:26px;font-weight:800;color:var(--nv);letter-spacing:.5px}
+.act{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.act.over{border-color:var(--ac);border-width:2px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:#101c26;color:#fff;padding:12px 16px;border-radius:24px;max-width:94%;display:none;z-index:30;box-shadow:var(--sh);font-size:15px;text-align:center}
+#toast button{background:none;border:0;color:#ffb37a;font:700 15px inherit;cursor:pointer;margin-left:8px;padding:2px}
+.overlay{position:fixed;inset:0;background:rgba(8,20,30,.62);z-index:40;display:none;place-items:center;padding:18px}
+.overlay.open{display:grid}
+.modal{background:var(--card);color:var(--fg);border-radius:16px;padding:20px;max-width:480px;width:100%;max-height:88dvh;overflow:auto;box-shadow:var(--sh)}
+.modal img{max-width:100%;border-radius:12px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media print{header,nav,.noprint{display:none!important}main{max-width:none;padding:0}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="shell">
+<header>
+<svg class="logo" viewBox="0 0 40 40" width="42" height="42" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="12" fill="none" stroke="#0b3d5c" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="none" stroke="#0b3d5c" stroke-width="1.6"/><g class="sweep"><path d="M20 20L20 4A16 16 0 0 1 31 9Z" fill="#c2410c" opacity=".35"/><path d="M20 20L31 9" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="20" cy="20" r="3.2" fill="#c2410c"/></svg>
+<div class="t"><b>Radar Seguro</b><small>Segurança feita por todos</small></div>
+<select id="role" aria-label="Perfil de demonstração"><option>Colaborador</option><option>Gestor</option><option>SESMT</option><option>CIPA</option></select>
+<button class="bell" id="bell" aria-label="Notificações">🔔<i id="cnt">0</i></button>
+</header>
+<main id="app"></main>
+<nav id="nav" aria-label="Menu principal"></nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<script>
+"use strict";
+/* Radar Seguro v3 — simples para o chão de fábrica:
+   colaborador registra em ~30s (o quê + onde + urgência);
+   gestor/SESMT avalia o risco (matriz), trata com ação e dá retorno;
+   CIPA acompanha, inspeciona e usa a pauta mensal. */
+const AREAS={"Produção":["Montagem","Escolha","Fabricação","Fornos","Decoração"],"Logística":["Controle de tráfego","Separação","Expedição","Montagem"],"Administrativo":["Escritório","RH"],"Almoxarifado":["Recebimento","Estoque"]};
+const LINHAS={"Produção|Fabricação":["OP-12","OP-21","OP-31","10","11","12","13","14","15","16","17","18a","18b"],"Produção|Fornos":["1","2","Opalino 1","Opalino 2","Opalino 3"],"Produção|Montagem":["1","2","3","4","5","6","7","8","9","10"],"Produção|Decoração":["4","5","9","12"]};
+const CATS=[["🦺","EPI"],["⚙️","Máquina/proteção"],["🧹","Piso e organização"],["🚜","Empilhadeira/trânsito"],["⚡","Eletricidade"],["🪜","Trabalho em altura"],["🧪","Produto químico"],["🔥","Emergência"],["❓","Outro"]];
+const TP={
+ perigo:{i:"⚠️",n:"Algo perigoso",c:"#b42318",g:"linear-gradient(135deg,#8f1d14,#c93425)",d:"Situação que pode machucar alguém",r:1,ex:"Ex.: fio exposto no painel, proteção solta, piso com óleo"},
+ quase:{i:"🟠",n:"Quase aconteceu",c:"#c2410c",g:"linear-gradient(135deg,#9a3408,#e05a1a)",d:"Quase houve acidente — ninguém se machucou",r:1,ex:"Ex.: peça caiu perto de mim, empilhadeira passou raspando"},
+ ideia:{i:"💡",n:"Ideia de melhoria",c:"#0b6e80",g:"linear-gradient(135deg,#085463,#0e8ba3)",d:"Um jeito de deixar o trabalho mais seguro",r:0,ex:"Ex.: marcar no piso a passagem de pedestres"},
+ atitude:{i:"🟢",n:"Atitude boa",c:"#1e7a34",g:"linear-gradient(135deg,#16602a,#279544)",d:"Alguém agiu certo pela segurança",r:0,ex:"Ex.: parou a máquina e avisou que a proteção estava danificada"}};
+const URG={agora:["🔴 É para agora",1,"#b42318"],hoje:["🟠 Resolver hoje",3,"#c2410c"],esperar:["🟡 Pode esperar",7,"#8a5a00"]};
+const PL=["Muito improvável","Pouco provável","Pode acontecer","Provável","Quase certo"];
+const SL=["Sem lesão","Lesão leve","Atendimento médico","Lesão grave/afastamento","Morte ou invalidez"];
+const ST=["Recebido","Em andamento","Resolvido"],D=864e5;
+const CHK=["EPI em uso e em bom estado","Máquinas com proteções no lugar","Piso limpo, sem obstáculos e sem vazamento","Passagens e empilhadeiras sinalizadas","Parte elétrica sem fio exposto ou gambiarra","Emergência: extintores, saídas livres e sinalização","Produtos químicos identificados e guardados certo"];
+const GR={Baixo:[2,2],Moderado:[3,3],Alto:[4,3],"Crítico":[4,4]};
+const IMM=["Isolei a área","Avisei o líder","Parei a atividade","Nada ainda"];
+const SLA={"Crítico":1,"Alto":3,"Moderado":7,"Baixo":15};
+
+let R=[],I=[],N=[];
+const S={scr:"home",tipo:"perigo",P:0,V:0,role:"Colaborador",fT:"",fS:"",q:"",onlyAtt:0,
+ gestF:"todos",period:90,oc:0,insId:0,prev:"hist",chk:{},fotos:{},imm:[],urg:"hoje",cat:"",
+ doneId:0,focusAction:0,pauta:""};
+const $=i=>document.getElementById(i);
+const esc=s=>{const e=document.createElement("div");e.textContent=s==null?"":String(s);return e.innerHTML};
+const num=r=>"RS-2026-"+("00000"+r.id).slice(-5);
+const inum=id=>"INS-2026-"+("000"+id).slice(-3);
+const fdt=x=>new Date(x).toLocaleDateString("pt-BR");
+const fdtH=x=>new Date(x).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const lv=r=>{const v=(r.p||0)*(r.v||0);return v>=15?["Crítico","#b42318"]:v>=10?["Alto","#c2410c"]:v>=5?["Moderado","#8a5a00"]:v>0?["Baixo","#1e7a34"]:null};
+const open_=r=>r.st!=="Resolvido";
+const crit=r=>open_(r)&&((r.p||0)*(r.v||0)>=15||(r.urg==="agora"&&TP[r.t].r));
+const due=r=>{const l=lv(r);if(l)return r.dt+SLA[l[0]]*D;
+ if(r.t==="ideia")return r.dt+30*D;if(r.t==="atitude")return r.dt+7*D;
+ return r.dt+(URG[r.urg]||URG.hoje)[1]*D;};
+const overdue=r=>open_(r)&&Date.now()>due(r);
+const daysOver=r=>Math.max(1,Math.floor((Date.now()-due(r))/D));
+const bd=(t,c)=>`<span class="bg" style="background:${c}">${t}</span>`;
+const canTreat=()=>S.role==="Gestor"||S.role==="SESMT";
+const mine=()=>S.role==="Colaborador"?R.filter(r=>r.me):R;
+const byId=id=>R.find(r=>r.id===id);
+let saveWarned=0;
+function save(){try{localStorage.setItem("radarSeguroV3",JSON.stringify({R,I,N,role:S.role}))}
+ catch(e){if(!saveWarned){saveWarned=1;setTimeout(()=>toast("⚠ Sem espaço neste aparelho para salvar tudo. Apague fotos antigas ou baixe uma cópia no Painel."),50)}}}
+function load(){try{const raw=localStorage.getItem("radarSeguroV3");
+ if(raw){const d=JSON.parse(raw);if(Array.isArray(d.R)&&Array.isArray(d.I)){R=d.R;I=d.I;N=d.N||[];S.role=d.role||"Colaborador";return true}}}catch(e){}
+ return false;}
+function seed(){const t0=Date.now(),ev=(dt,x)=>({dt,x});
+ R=[
+ {t:"perigo",a:"Produção",s:"Fabricação",l:"11",c:"EPI",d:"Pessoal trabalhando sem luva na prensa",local:"Prensa 2",imm:["Avisei o líder"],urg:"hoje",p:3,v:4,st:"Recebido",n:2,dt:t0-5*D,me:0,ac:[],fotos:[],hist:[ev(t0-5*D,"Registrado"),ev(t0-5*D,"Gestor da área avisado")]},
+ {t:"perigo",a:"Produção",s:"Fornos",l:"Opalino 1",c:"Eletricidade",d:"Fio exposto no painel do forno",local:"Painel elétrico",imm:["Isolei a área","Avisei o líder"],urg:"agora",p:4,v:4,insp:1,st:"Em andamento",n:0,dt:t0-9*D,me:0,fotos:[],ac:[{t:"Isolar o painel e reparar a fiação",resp:"Manutenção elétrica",pz:t0-1*D,st:"Aberta",dt:t0-8*D}],hist:[ev(t0-9*D,"Registrado na inspeção cruzada INS-2026-001"),ev(t0-8*D,"Ação criada: Isolar o painel e reparar a fiação")]},
+ {t:"quase",a:"Logística",s:"Expedição",l:"",c:"Empilhadeira/trânsito",d:"Empilhadeira quase atingiu pedestre na faixa de circulação",local:"Doca 3",imm:["Avisei o líder"],urg:"agora",p:3,v:5,st:"Recebido",n:1,dt:t0-3*D,me:1,ac:[],fotos:[],hist:[ev(t0-3*D,"Registrado por você"),ev(t0-3*D,"Alerta imediato ao gestor e ao SESMT")]},
+ {t:"perigo",a:"Produção",s:"Fabricação",l:"11",c:"EPI",d:"Trabalho sem protetor auricular perto da prensa",local:"",imm:[],urg:"esperar",p:3,v:3,st:"Resolvido",n:1,dt:t0-40*D,closedAt:t0-36*D,me:0,fotos:[],feedback:"Protetores novos entregues e orientação feita com a equipe.",ac:[{t:"Entregar protetor novo e orientar a equipe",resp:"Liderança da Fabricação",pz:t0-37*D,st:"Concluída",ev:"Orientação registrada e EPI entregue",dt:t0-39*D,doneAt:t0-36*D}],hist:[ev(t0-40*D,"Registrado"),ev(t0-36*D,"Resolvido com retorno ao colaborador")]},
+ {t:"atitude",a:"Almoxarifado",s:"Recebimento",l:"",c:"Máquina/proteção",d:"Colega percebeu proteção danificada, isolou a área e avisou antes de continuar",local:"",imm:["Isolei a área"],urg:"esperar",p:0,v:0,st:"Recebido",n:0,dt:t0-2*D,me:1,ac:[],fotos:[],hist:[ev(t0-2*D,"Registrado por você")]},
+ {t:"ideia",a:"Almoxarifado",s:"Estoque",l:"",c:"Empilhadeira/trânsito",d:"Marcar no piso a passagem de pedestres no corredor B",local:"Corredor B",imm:[],urg:"esperar",p:0,v:0,st:"Recebido",n:0,dt:t0-6*D,me:1,ac:[],fotos:[],hist:[ev(t0-6*D,"Registrado por você")]},
+ {t:"perigo",a:"Produção",s:"Montagem",l:"3",c:"Máquina/proteção",d:"Troca de ferramenta sem bloquear a energia da máquina",local:"",imm:["Parei a atividade"],urg:"hoje",p:2,v:5,st:"Em andamento",n:0,dt:t0-12*D,me:0,fotos:[],ac:[{t:"Reforçar o bloqueio de energia e treinar a equipe",resp:"Liderança da Montagem",pz:t0+2*D,st:"Aberta",dt:t0-11*D}],hist:[ev(t0-12*D,"Registrado"),ev(t0-11*D,"Ação criada: Reforçar o bloqueio de energia e treinar a equipe")]}
+ ];
+ [[2,4,2],[1,3,3]].forEach(([m,a,b])=>{
+  const d=new Date();d.setDate(15);d.setMonth(d.getMonth()-m);
+  for(let i=0;i<a+b;i++){const k=i<a?["perigo","quase"][i%2]:["atitude","ideia"][i%2],ar=Object.keys(AREAS)[i%4];
+   R.push({t:k,a:ar,s:AREAS[ar][0],l:"",c:CATS[i%CATS.length][1],d:"Registro histórico (exemplo)",local:"",imm:[],urg:"esperar",p:i<a?2:0,v:i<a?3:0,st:"Resolvido",n:0,dt:d.getTime()+i*36e5,closedAt:d.getTime()+3*D,me:0,ac:[],fotos:[],feedback:"",hist:[ev(d.getTime(),"Registrado (exemplo)"),ev(d.getTime()+3*D,"Resolvido")]});}});
+ R.forEach((r,i)=>r.id=i+1);
+ I=[
+ {id:1,dt:t0-10*D,or:"Logística",a:"Produção",s:"Fornos",l:"",ins:"Ana Souza, Paulo Reis",obs:"Área organizada; atenção ao painel elétrico do Opalino 1.",sum:[6,1,0],occ:[2],fg:[],itens:CHK.map(c=>({c,v:c.startsWith("Parte elétrica")?"NC":"C",d:c.startsWith("Parte elétrica")?"Fio exposto no painel do forno":"",g:"Crítico"}))},
+ {id:2,dt:t0-3*D,or:"Produção",a:"Logística",s:"Expedição",l:"",ins:"Marcos Lima, Rita Alves",obs:"Sem não conformidades. Passagens bem sinalizadas.",sum:[7,0,0],occ:[],fg:[],itens:CHK.map(c=>({c,v:"C",d:"",g:""}))}];
+ N=[
+ {x:"RS-2026-00003 · Quase acidente na Expedição, urgência máxima. Avalie agora.",c:1,dt:t0-3*D,read:0,rid:3},
+ {x:"RS-2026-00002 · Ação vencida: Isolar o painel e reparar a fiação (Fornos).",c:1,dt:t0-1*D,read:0,rid:2}];
+ save();}
+if(!load())seed();
+R.forEach(r=>{r.ac=r.ac||[];r.fotos=r.fotos||[];r.hist=r.hist||[];r.imm=r.imm||[]});
+I.forEach(x=>{x.itens=x.itens||[];x.fg=x.fg||[];x.occ=x.occ||[]});
+const notifVisible=n=>S.role==="Gestor"||S.role==="SESMT"||(S.role==="CIPA"?(n.iid||n.c):(n.rid&&byId(n.rid)&&byId(n.rid).me));
+const unread=()=>N.filter(n=>!n.read&&notifVisible(n)).length;
+
+/* ===== Interface: avisos, janelas, exportar ===== */
+let toastCb=null;
+function toast(m,undoFn){const t=$("toast");toastCb=undoFn||null;
+ t.innerHTML=esc(m)+(undoFn?' <button onclick="doUndo()">Desfazer</button>':"");
+ t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",undoFn?6000:3200);}
+function doUndo(){if(toastCb)toastCb();toastCb=null;$("toast").style.display="none"}
+let modalCb=null;
+function openModal(html,cb){$("modal").innerHTML=html;$("overlay").classList.add("open");modalCb=cb||null;
+ const f=$("modal").querySelector("textarea,input,button");if(f)f.focus();}
+function closeModal(){$("overlay").classList.remove("open");modalCb=null}
+function confirmModal(title,msg,okLabel,cb){
+ openModal(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div style="text-align:right">
+ <button class="btn s" onclick="closeModal()">Cancelar</button>
+ <button class="btn s r" onclick="modalYes()">${esc(okLabel)}</button></div>`,cb);}
+function modalYes(){const cb=modalCb;if(cb&&cb()===false)return;closeModal()}
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+function showPhoto(src){openModal(`<img src="${src}" alt="Foto ampliada"><div style="text-align:right"><button class="btn s" onclick="closeModal()">Fechar</button></div>`)}
+function go(s,t){S.scr=s;if(t){S.tipo=t;S.imm=[];S.cat="";S.urg=t==="perigo"||t==="quase"?"hoje":"esperar";S.fotos.form=[]}render();scrollTo(0,0)}
+function notify(x,c,rid,iid){N.unshift({x,c:c?1:0,dt:Date.now(),read:0,rid:rid||0,iid:iid||0})}
+function copyText(txt,msg){const done=()=>toast(msg||"Texto copiado.");
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done))}
+ else fallbackCopy(txt,done);}
+function fallbackCopy(txt,done){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Não consegui copiar neste aparelho.")}ta.remove();}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);}
+function exportCSV(){const rows=mine().slice().sort((a,b)=>b.dt-a.dt);
+ const head=["Número","Data","Tipo","Urgência","Área","Setor","Linha","Categoria","Descrição","Local","Risco avaliado","Status","Repetidos 90d","Prazo","Ações","Ações concluídas","Retorno ao colaborador"];
+ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const lines=[head.map(q).join(";")].concat(rows.map(r=>{const l=lv(r);
+  return [num(r),fdt(r.dt),TP[r.t].n,(URG[r.urg]||[])[0]||"",r.a,r.s,r.l||"",r.c,r.d,r.local||"",l?l[0]:"aguardando avaliação",r.st,r.n||0,fdt(due(r)),r.ac.length,r.ac.filter(a=>a.st==="Concluída").length,r.feedback||""].map(q).join(";");}));
+ download("radar-seguro-registros.csv","\ufeff"+lines.join("\r\n"),"text/csv;charset=utf-8");
+ toast(rows.length+" registro(s) exportado(s) para planilha.");}
+
+/* ===== Cartão ===== */
+function badges(r){const T=TP[r.t],l=lv(r);
+ return bd(T.n,T.c)
+ +(T.r&&open_(r)?bd((URG[r.urg]||URG.hoje)[0],(URG[r.urg]||URG.hoje)[2]):"")
+ +(l?bd("Risco "+l[0],l[1]):T.r?bd("Aguardando avaliação","#475569"):"")
+ +(r.n?bd("🔁 Já aconteceu "+r.n+"x em 90 dias","#5b3cc4"):"")
+ +(r.anon?bd("🙈 Anônimo","#475569"):"")
+ +bd(r.st,r.st==="Resolvido"?"#475569":r.st==="Recebido"?"#0b3d5c":"#8a5a00")
+ +(overdue(r)?bd("⏰ Vencido há "+daysOver(r)+" dia(s)","#c2410c"):"");}
+function card(r,extra){const T=TP[r.t],c=crit(r),od=overdue(r),done=r.ac.filter(a=>a.st==="Concluída").length;
+ return `<article class="card item${c?" crit":od?" over":""}" style="--c:${T.c}">
+ ${c?'<div class="ban">⚠ ATENÇÃO MÁXIMA · tratar agora</div>':od?'<div class="ban am">⏰ PRAZO VENCIDO · tratar agora</div>':""}
+ <div class="ttl"><b>${T.i} ${num(r)}</b><span>${fdt(r.dt)}</span></div>
+ <div style="margin-top:6px">${badges(r)}</div><p>${esc(r.d)}</p>
+ <dl class="meta"><dt>Onde</dt><dd>${esc(r.a)} › ${esc(r.s)}${r.l?" › Linha "+esc(r.l):""}${r.local?" · "+esc(r.local):""}</dd>
+ <dt>Assunto</dt><dd>${esc(r.c)}</dd>
+ ${r.insp?`<dt>Origem</dt><dd>Inspeção da CIPA ${inum(r.insp)}</dd>`:""}
+ ${open_(r)?`<dt>Prazo</dt><dd>${fdt(due(r))}${od?" (vencido)":""}</dd>`:""}
+ ${r.ac.length?`<dt>Ações</dt><dd>${done} de ${r.ac.length} concluída(s)</dd>`:""}
+ ${r.fotos.length?`<dt>Fotos</dt><dd>📷 ${r.fotos.length}</dd>`:""}</dl>
+ ${r.feedback?`<div class="note" style="margin-bottom:0">💬 <b>Retorno da equipe:</b> ${esc(r.feedback)}</div>`:""}
+ <button class="lnk" onclick="det(${r.id})">Ver detalhes</button>${extra||""}</article>`;}
+
+/* ===== Início ===== */
+function home(){const m=mine(),attN=R.filter(r=>crit(r)||overdue(r)).length;
+ const mural=R.filter(r=>r.t==="atitude").sort((a,b)=>b.dt-a.dt).slice(0,2);
+ return `<h2>Viu algo? Registre aqui 👇</h2>
+ <p class="sl">Uns 30 segundos, do seu jeito: escrevendo, falando ou com foto.</p>
+ <div class="row" style="grid-template-columns:1fr 1fr">
+ ${Object.keys(TP).map(k=>`<button class="tile" style="background:${TP[k].g};min-height:96px" onclick="go('form','${k}')"><em>${TP[k].i}</em><b>${TP[k].n}</b><small>${TP[k].d}</small></button>`).join("")}
+ </div>
+ <div class="alert" style="margin-top:0"><b>🔴 Perigo grave agora?</b> Pare a atividade, afaste as pessoas e avise o líder na hora. É seu direito (NR-1), sem punição. Depois registre aqui.</div>
+ ${canTreat()||S.role==="CIPA"?`<div class="row k3">
+  <button class="card kpi red" onclick="${canTreat()?"S.gestF='atencao';go('gest')":"S.onlyAtt=1;S.fT='';S.fS='';go('hist')"}"><b>${attN}</b><span>Atenção agora / vencidos</span></button>
+  <button class="card kpi" onclick="${canTreat()?"S.gestF='novos';go('gest')":"S.fS='Recebido';S.fT='';S.onlyAtt=0;go('hist')"}"><b>${R.filter(r=>r.st==="Recebido").length}</b><span>Aguardando avaliação</span></button>
+  <button class="card kpi" onclick="go('dash')"><b>${R.filter(r=>r.st==="Resolvido"&&Date.now()-r.dt<90*D).length}</b><span>Resolvidos em 90 dias</span></button></div>`
+ :`<button class="card kpi" style="margin-bottom:14px" onclick="S.fT='';S.fS='';S.onlyAtt=0;go('hist')">
+  <b>${m.filter(r=>r.st!=="Resolvido").length} em aberto · ${m.filter(r=>r.st==="Resolvido").length} resolvido(s)</b>
+  <span>Meus registros — toque para acompanhar e ver os retornos</span></button>`}
+ ${mural.length?`<h3>⭐ Atitudes boas</h3><div class="row k2">${mural.map(r=>card(r)).join("")}</div>`:""}
+ <div class="note" style="margin-bottom:0">Aqui <b>ninguém é punido por registrar</b>. O objetivo é arrumar a situação, não achar culpado.</div>`;}
+
+/* ===== Registro em 30 segundos ===== */
+function lastLoc(){try{return JSON.parse(localStorage.getItem("radarSeguroLocal")||"{}")}catch(e){return{}}}
+function form(){const T=TP[S.tipo];
+ return `<h2>${T.i} ${T.n}</h2><p class="sl">Só 3 coisas: <b>o que</b> você viu, <b>onde</b> e <b>quão urgente</b> é.</p>
+ <button class="lnk" style="margin:0 0 12px" onclick="go('home')">← Trocar o tipo</button>
+ <div class="card">
+ <label for="fd">1) O que você viu? *</label>
+ <textarea id="fd" rows="3" placeholder="${esc(T.ex)}"></textarea>
+ <button type="button" class="lnk" id="mic" onclick="dictate()">🎤 Falar</button>
+ <div class="hint" id="michint">Uma frase já basta. Se o 🎤 não abrir aqui, toque no campo e use o microfone do teclado.</div>
+ <label>Foto (opcional)</label>${pbox("form")}
+ <div class="fg" style="margin-top:6px">
+ <div><label for="fa">2) Área *</label><select id="fa" onchange="fillS()"><option value="">Selecione</option>${Object.keys(AREAS).map(a=>`<option>${a}</option>`).join("")}</select></div>
+ <div><label for="fs">Setor *</label><select id="fs" onchange="fillL()"><option value="">Selecione a área</option></select></div>
+ <div id="wl" style="display:none"><label for="fl">Linha *</label><select id="fl"></select></div>
+ <div><label for="flo">Local exato (opcional)</label><input id="flo" placeholder="Ex.: prensa 2, doca 3, painel"></div>
+ </div>
+ <label>Assunto *</label>
+ <div class="chips" id="cats" style="margin-bottom:2px">${CATS.map(([i,c])=>`<button type="button" class="chip" aria-pressed="${S.cat===c}" onclick="pickCat(this,'${c}')">${i} ${c}</button>`).join("")}</div>
+ ${T.r?`<label>3) Quão urgente é? *</label>
+ <div class="pick" id="urg" role="group" aria-label="Urgência">${Object.keys(URG).map(k=>`<button type="button" style="font-size:14.5px" aria-pressed="${S.urg===k}" onclick="pickUrg(this,'${k}')">${URG[k][0]}</button>`).join("")}</div>
+ <div class="hint" id="urghint">${S.urg==="agora"?"🔴 Alerta imediato para o gestor e o SESMT. Avise o líder pessoalmente também.":"A equipe avalia o risco e define o prazo de resolução."}</div>
+ <label>Você já fez alguma coisa na hora?</label>
+ <div class="chips" id="imm" style="margin-bottom:2px">${IMM.map(x=>`<button type="button" class="chip" aria-pressed="false" onclick="togImm(this,'${x}')">${x}</button>`).join("")}</div>`:""}
+ <label class="switch"><input type="checkbox" id="fanon"><span><b>Registrar sem me identificar</b>
+ <small>Seu nome não aparece. Só que, anônimo, a equipe não consegue te dar retorno direto.</small></span></label>
+ <button class="btn p" onclick="send()">Enviar registro</button></div>`;}
+function initForm(){const L=lastLoc();
+ if(L.a&&AREAS[L.a]){$("fa").value=L.a;fillS();
+  if(L.s&&AREAS[L.a].includes(L.s)){$("fs").value=L.s;fillL();
+   if(L.l&&$("fl"))$("fl").value=L.l;}}
+}
+function dictate(){toast("🎤 Abrindo o microfone…");
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const fallback=msg=>{$("fd").focus();
+  $("michint").textContent=msg+" Toque no campo acima e use o 🎤 do teclado do celular — funciona igual.";};
+ if(!SR){fallback("O ditado direto não abre neste visualizador.");return}
+ let rec;try{rec=new SR()}catch(e){fallback("O ditado direto não abriu.");return}
+ rec.lang="pt-BR";rec.interimResults=false;rec.maxAlternatives=1;
+ $("michint").textContent="🎤 Ouvindo… pode falar.";
+ rec.onresult=e=>{const txt=e.results[0][0].transcript;
+  $("fd").value=($("fd").value.trim()?$("fd").value.trim()+" ":"")+txt;
+  $("michint").textContent="Pronto! Confira o texto.";};
+ rec.onerror=e=>{fallback(e.error==="not-allowed"||e.error==="service-not-allowed"
+   ?"O microfone foi bloqueado neste visualizador.":"Não consegui ouvir.");};
+ rec.onend=()=>{if($("michint").textContent.startsWith("🎤 Ouvindo"))$("michint").textContent="Uma frase já basta.";};
+ try{rec.start()}catch(e){fallback("O ditado direto não abriu.")}}
+function pickCat(btn,c){S.cat=c;if($('cats'))$('cats').style.outline='';[...$("cats").children].forEach(b=>b.setAttribute("aria-pressed",b===btn))}
+function pickUrg(btn,k){S.urg=k;[...$("urg").children].forEach(b=>b.setAttribute("aria-pressed",b===btn));
+ $("urghint").textContent=k==="agora"?"🔴 Alerta imediato para o gestor e o SESMT. Avise o líder pessoalmente também.":
+  k==="hoje"?"A equipe avalia hoje e define a ação.":"Entra na fila normal de avaliação da equipe.";}
+function togImm(btn,x){
+ if(x==="Nada ainda"){S.imm=S.imm.includes(x)?[]:[x];}
+ else{S.imm=S.imm.filter(y=>y!=="Nada ainda");S.imm=S.imm.includes(x)?S.imm.filter(y=>y!==x):S.imm.concat(x);}
+ [...$("imm").children].forEach(b=>b.setAttribute("aria-pressed",S.imm.includes(b.textContent)));}
+function fillS(){const a=$("fa").value;
+ $("fs").innerHTML=a?'<option value="">Selecione o setor</option>'+AREAS[a].map(s=>`<option>${s}</option>`).join(""):'<option value="">Selecione a área</option>';
+ fillL();}
+function fillL(){const o=$("fa")&&$("fs")?LINHAS[$("fa").value+"|"+$("fs").value]:null;
+ $("wl").style.display=o?"":"none";
+ $("fl").innerHTML=o?'<option value="">Selecione a linha</option>'+o.map(x=>`<option>${x}</option>`).join(""):"";}
+function markBad(id,bad){const e=$(id);if(e)e.classList.toggle("bad",!!bad);return !bad}
+function send(){const T=TP[S.tipo],d=$("fd").value.trim();
+ const okD=markBad("fd",d.length<8),okA=markBad("fa",!$("fa").value),okS=markBad("fs",!$("fs").value);
+ const needLine=LINHAS[$("fa").value+"|"+$("fs").value],okL=markBad("fl",needLine&&!$("fl").value);
+ if($("cats"))$("cats").style.outline=S.cat?"":"3px solid #e5484d88";
+ if(!okD||!okA||!okS||!okL||!S.cat){
+  toast(!okD?"Conte em uma frase o que você viu.":!S.cat?"Toque no assunto (EPI, máquina, piso…).":"Falta o local marcado em vermelho.");
+  const first=document.querySelector(".bad");if(first){first.focus();first.scrollIntoView({behavior:"smooth",block:"center"})}return;}
+ const now=Date.now(),anon=$("fanon").checked,s=$("fs").value;
+ const n=T.r?R.filter(r=>now-r.dt<90*D&&r.c===S.cat&&TP[r.t].r&&r.s===s).length:0;
+ const r={id:R.length?Math.max(...R.map(x=>x.id))+1:1,t:S.tipo,a:$("fa").value,s,
+  l:needLine?$("fl").value:"",c:S.cat,d,anon,local:$("flo").value.trim(),imm:S.imm.slice(),
+  urg:T.r?S.urg:"esperar",p:0,v:0,st:"Recebido",n,dt:now,me:1,ac:[],fotos:(S.fotos.form||[]).slice(),feedback:"",
+  hist:[{dt:now,x:anon?"Registrado de forma anônima":"Registrado por você"},
+        {dt:now,x:S.urg==="agora"&&T.r?"🔴 Alerta imediato ao gestor e ao SESMT":"Gestor da área avisado"}]};
+ R.push(r);
+ try{localStorage.setItem("radarSeguroLocal",JSON.stringify({a:r.a,s:r.s,l:r.l}))}catch(e){}
+ notify(`${num(r)} · ${r.s} · ${T.n}${S.urg==="agora"&&T.r?" · 🔴 URGENTE":""}${n?" · 🔁 "+n+" parecido(s) em 90 dias":""}`,S.urg==="agora"&&T.r,r.id);
+ save();S.doneId=r.id;S.fT="";S.fS="";S.onlyAtt=0;go("done");}
+function done(){const r=byId(S.doneId);if(!r)return home();const T=TP[r.t];
+ return `<div class="card done"><div class="big">✅</div><h2>Recebido, obrigado!</h2>
+ <p class="num">${num(r)}</p>
+ <p>${T.i} ${T.n} · ${esc(r.a)} › ${esc(r.s)}${r.l?" › Linha "+esc(r.l):""}</p>
+ ${r.n?`<p>🔁 Isso já foi registrado ${r.n}x nos últimos 90 dias. Seu registro ajuda a mostrar que é um problema repetido — e problema repetido ganha prioridade.</p>`:""}
+ <p class="sl">${r.urg==="agora"&&T.r?"Alerta imediato enviado. Se o perigo continua, avise o líder pessoalmente agora.":
+  "A equipe vai avaliar, resolver e te dar retorno aqui no aplicativo"+(r.anon?" (como foi anônimo, acompanhe pelo número "+num(r)+")":"")+". Prazo de resolução: até <b>"+fdt(due(r))+"</b>."}</p>
+ <button class="btn s" onclick="det(${r.id})">Ver meu registro</button>
+ <button class="btn s" onclick="go('form','${r.t}')">Registrar outro</button>
+ <button class="btn s g" onclick="go('home')">Voltar ao início</button></div>`;}
+
+/* ===== Fotos comprimidas ===== */
+function pbox(k){const btn=(id,label,attrs)=>`
+ <span style="position:relative;display:inline-block">
+ <span class="lnk" style="display:inline-block;margin:0;pointer-events:none">${label}</span>
+ <input id="${id}${k}" type="file" ${attrs} aria-label="${label}"
+  style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"
+  onchange="addF('${k}',this)"></span>`;
+ return `<div id="ph${k}" class="ph"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+ ${btn("cam","📷 Tirar foto",'accept="image/*" capture="environment"')}
+ ${btn("gal","🖼 Da galeria",'accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple')}
+ </div>
+ <div class="hint">Se nada abrir ao tocar, você está na prévia do chat, que bloqueia câmera e microfone. Baixe o arquivo e abra no Chrome.</div>`;}
+function drawF(k){const a=S.fotos[k]||[],box=$("ph"+k);if(!box)return;
+ box.innerHTML=a.map((u,j)=>`<figure><img src="${u}" alt="Foto ${j+1}" onclick="showPhoto(this.src)"><button type="button" aria-label="Remover foto ${j+1}" onclick="delF('${k}',${j})">×</button></figure>`).join("");}
+function addF(k,el){const a=S.fotos[k]=S.fotos[k]||[];
+ const files=[...el.files].filter(f=>!f.type||f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+ if(files.length&&a.length>=3)toast("Limite de 3 fotos.");
+ files.slice(0,3-a.length).forEach(f=>{const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const scale=Math.min(1,720/Math.max(img.width,img.height));
+   const cv=document.createElement("canvas");cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+   a.push(cv.toDataURL("image/jpeg",0.65));URL.revokeObjectURL(url);drawF(k);};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("Não consegui ler essa foto.")};
+  img.src=url;});
+ el.value="";}
+function delF(k,j){S.fotos[k].splice(j,1);drawF(k)}
+
+/* ===== Registros / busca ===== */
+function hist(){return `<h2>${S.role==="Colaborador"?"Meus registros":"Registros"}</h2>
+ <p class="sl">Busque por palavra, número, área ou assunto.</p>
+ <div class="flt" style="grid-template-columns:2fr 1fr 1fr">
+ <div><label for="fq" style="margin-top:0">Buscar</label><input id="fq" placeholder="Ex.: luva, prensa, RS-2026-00003" value="${esc(S.q)}" oninput="S.q=this.value;hl()"></div>
+ <div><label for="ft" style="margin-top:0">Tipo</label><select id="ft" onchange="S.fT=this.value;hl()"><option value="">Todos</option>${Object.keys(TP).map(k=>`<option value="${k}"${S.fT===k?" selected":""}>${TP[k].n}</option>`).join("")}</select></div>
+ <div><label for="fst" style="margin-top:0">Status</label><select id="fst" onchange="S.fS=this.value;hl()"><option value="">Todos</option>${ST.map(s=>`<option${S.fS===s?" selected":""}>${s}</option>`).join("")}</select></div>
+ </div>
+ <div class="chips">
+ <button class="chip" aria-pressed="${!!S.onlyAtt}" onclick="S.onlyAtt=S.onlyAtt?0:1;render()">🔴 Só atenção agora</button>
+ <button class="chip" onclick="S.q='';S.fT='';S.fS='';S.onlyAtt=0;render()">Limpar filtros</button>
+ ${S.role!=="Colaborador"?'<button class="chip" onclick="exportCSV()">⬇ Exportar planilha</button>':""}
+ </div><div id="hl"></div>`;}
+function hl(){const q=S.q.trim().toLowerCase();
+ const l=mine().filter(r=>(!S.fT||r.t===S.fT)&&(!S.fS||r.st===S.fS)&&(!S.onlyAtt||crit(r)||overdue(r))
+  &&(!q||[num(r),r.d,r.c,r.a,r.s,r.l,r.local].join(" ").toLowerCase().includes(q)))
+  .sort((a,b)=>b.dt-a.dt);
+ $("hl").innerHTML=l.length?`<p class="sl">${l.length} registro(s)${l.length>30?" · mostrando os 30 mais recentes":""}</p>
+ <div class="row k2">${l.slice(0,30).map(r=>card(r)).join("")}</div>`
+ :'<div class="card">Nenhum registro aqui. <button class="lnk" onclick="S.q=\'\';S.fT=\'\';S.fS=\'\';S.onlyAtt=0;render()">Limpar filtros</button></div>';}
+
+/* ===== Detalhe, avaliação do risco e ações ===== */
+function det(id){S.oc=id;const r=byId(id);S.P=r?r.p||0:0;S.V=r?r.v||0:0;
+ if(S.scr!=="detail")S.prev=S.scr;go("detail");}
+function matrix(p,v){let h='<div class="mtx" aria-hidden="true">';
+ for(let s=5;s>=1;s--)for(let q=1;q<=5;q++){const l=lv({p:q,v:s});
+  h+=`<i class="${q===p&&s===v?"sel":""}" style="background:${l[1]}">${q*s}</i>`;}
+ return h+"</div>";}
+function detail(){const r=byId(S.oc);if(!r)return hist();
+ const T=TP[r.t],l=lv(r),c=crit(r),od=overdue(r),g=canTreat();
+ const rel=R.filter(x=>x.id!==r.id&&TP[x.t].r&&x.c===r.c&&x.s===r.s&&Math.abs(r.dt-x.dt)<90*D)
+  .sort((a,b)=>b.dt-a.dt).slice(0,5);
+ return `<button class="btn s noprint" onclick="go(S.prev||'hist')">← Voltar</button>
+ <h2 style="margin-top:12px">${T.i} ${num(r)}</h2>
+ <p class="sl">${T.n} · ${fdtH(r.dt)}${r.anon?" · anônimo":""}</p>
+ <div class="row k2">
+ <article class="card item${c?" crit":od?" over":""}" style="--c:${T.c}">
+ ${c?'<div class="ban">⚠ ATENÇÃO MÁXIMA · tratar agora</div>':od?'<div class="ban am">⏰ PRAZO VENCIDO há '+daysOver(r)+' dia(s)</div>':""}
+ <div>${badges(r)}</div><p style="font-size:17px">${esc(r.d)}</p>
+ <dl class="meta">
+ <dt>Onde</dt><dd>${esc(r.a)} › ${esc(r.s)}${r.l?" › Linha "+esc(r.l):""}${r.local?" · "+esc(r.local):""}</dd>
+ <dt>Assunto</dt><dd>${esc(r.c)}</dd>
+ ${r.imm.length?`<dt>Na hora</dt><dd>${esc(r.imm.join(" · "))}</dd>`:""}
+ ${r.insp?`<dt>Origem</dt><dd>Inspeção da CIPA ${(S.role==="CIPA"||S.role==="SESMT")?`<button class="lnk" style="margin:0;min-height:36px;padding:4px 10px" onclick="idet(${r.insp})">${inum(r.insp)}</button>`:inum(r.insp)}</dd>`:""}
+ ${l?`<dt>Risco</dt><dd><b>${l[0]}</b> (probabilidade ${r.p} × severidade ${r.v})</dd>`:""}
+ ${open_(r)?`<dt>Prazo</dt><dd>${fdt(due(r))}${od?" (vencido)":""}</dd>`:`<dt>Resolvido</dt><dd>${r.closedAt?fdt(r.closedAt):""}</dd>`}
+ </dl>
+ ${r.feedback?`<div class="note">💬 <b>Retorno da equipe:</b> ${esc(r.feedback)}</div>`:""}
+ ${r.fotos.length?`<h3 style="margin-top:14px">Fotos</h3><div class="ph gal">${r.fotos.map((u,j)=>`<img src="${u}" alt="Foto ${j+1}" onclick="showPhoto(this.src)">`).join("")}</div>`:""}
+ ${r.n?`<div class="note">🔁 Já houve ${r.n} registro(s) parecido(s) neste setor em 90 dias. Problema que volta = controle que falhou: treinamento, equipamento, supervisão ou processo.</div>`:""}
+ <div class="noprint"><button class="lnk" onclick="shareRec(${r.id})">📋 Copiar resumo</button></div>
+ </article>
+ <div>
+ ${g&&T.r&&open_(r)?`<div class="card" style="margin-bottom:12px"><h3>🎯 Avaliação do risco (gestor/SESMT)</h3>
+ <p class="sl" style="margin-bottom:6px">O colaborador só diz a urgência. A classificação técnica é da equipe.</p>
+ <label id="lp">Probabilidade de acontecer</label>
+ <div class="pick" id="pp" role="group" aria-labelledby="lp">${[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="${S.P===n}" onclick="pk('P',${n})">${n}</button>`).join("")}</div>
+ <div class="hint" id="hp">${S.P?S.P+" – "+PL[S.P-1]:"1 = muito improvável · 5 = quase certo"}</div>
+ <label id="lvv">Severidade se acontecer</label>
+ <div class="pick" id="pv" role="group" aria-labelledby="lvv">${[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="${S.V===n}" onclick="pk('V',${n})">${n}</button>`).join("")}</div>
+ <div class="hint" id="hv">${S.V?S.V+" – "+SL[S.V-1]:"1 = sem lesão · 5 = morte ou invalidez"}</div>
+ <div id="lvl">${l?`<p style="margin:10px 0 0"><b>Risco ${l[0]}</b> · prazo de ${SLA[l[0]]} dia(s) a partir do registro.</p>${matrix(r.p,r.v)}`:""}</div>
+ <button class="btn s" onclick="saveRisk(${r.id})">Salvar avaliação</button></div>`:""}
+ <div class="card" style="margin-bottom:12px"><h3>✅ O que será feito</h3>
+ ${r.ac.length?r.ac.map((a,j)=>{const aod=a.st!=="Concluída"&&Date.now()>a.pz;
+   return `<div class="act${aod?" over":""}"><b>${esc(a.t)}</b>
+   <dl class="meta"><dt>Responsável</dt><dd>${esc(a.resp||"—")}</dd>
+   <dt>Prazo</dt><dd>${fdt(a.pz)}${aod?' · <b style="color:var(--ac)">vencida</b>':""}</dd>
+   <dt>Status</dt><dd>${a.st}${a.doneAt?" em "+fdt(a.doneAt):""}</dd>
+   ${a.ev?`<dt>Feito</dt><dd>${esc(a.ev)}</dd>`:""}</dl>
+   ${g&&a.st!=="Concluída"&&open_(r)?`<button class="btn s g noprint" onclick="doneAction(${r.id},${j})">✔ Concluir</button>`:""}</div>`;}).join("")
+  :'<p class="sl" style="margin:0">Nenhuma ação definida ainda.</p>'}
+ ${g&&open_(r)?`<div class="noprint">
+   <label for="acT">Nova ação</label><input id="acT" placeholder="Ex.: trocar a proteção e testar com a equipe">
+   <div class="fg"><div><label for="acR">Quem resolve</label><input id="acR" placeholder="Nome ou área"></div>
+   <div><label for="acP">Até quando</label><input id="acP" type="date" value="${new Date(due(r)).toISOString().slice(0,10)}"></div></div>
+   <button class="btn s" onclick="addAction(${r.id})">➕ Adicionar ação</button>
+   ${r.t==="atitude"?`<button class="btn s g" onclick="recognize(${r.id})">⭐ Reconhecer e agradecer</button>`
+    :`<button class="btn s r" onclick="closeRec(${r.id})">${r.t==="ideia"?"✔ Ideia avaliada":"✔ Marcar resolvido"}</button>`}
+   ${T.r?'<div class="hint">Só resolve depois de concluir a ação e escrever o retorno para quem registrou.</div>':""}
+ </div>`:""}
+ ${g&&!open_(r)?`<button class="btn s noprint" onclick="reopen(${r.id})">↩ Reabrir</button>`:""}
+ </div>
+ <div class="card" style="margin-bottom:12px"><h3>Histórico</h3>
+ <ul class="tl">${r.hist.slice().sort((a,b)=>a.dt-b.dt).map(x=>`<li><b>${esc(x.x)}</b><br><small>${fdtH(x.dt)}</small></li>`).join("")}</ul></div>
+ ${rel.length?`<div class="card"><h3>Parecidos neste setor (90 dias)</h3>
+ ${rel.map(x=>`<p style="margin:0 0 8px"><button class="lnk" style="margin:0;min-height:38px" onclick="det(${x.id})">${num(x)}</button>
+ ${esc(x.d)} <small class="sl">· ${fdt(x.dt)} · ${x.st}</small></p>`).join("")}</div>`:""}
+ </div></div>`;}
+function pk(k,n){S[k]=n;
+ $(k==="P"?"hp":"hv").textContent=n+" – "+(k==="P"?PL:SL)[n-1];
+ [...$(k==="P"?"pp":"pv").children].forEach((b,i)=>b.setAttribute("aria-pressed",i+1===n));
+ const l=lv({p:S.P,v:S.V});
+ $("lvl").innerHTML=l?`<p style="margin:10px 0 0"><b>Risco ${l[0]}</b> (${S.P}×${S.V}) · prazo de ${SLA[l[0]]} dia(s).</p>${matrix(S.P,S.V)}`:"";}
+function saveRisk(id){const r=byId(id);
+ if(!(S.P&&S.V)){toast("Toque na probabilidade e na severidade.");return}
+ r.p=S.P;r.v=S.V;const l=lv(r);
+ r.hist.push({dt:Date.now(),x:"Risco avaliado: "+l[0]+" ("+S.P+"×"+S.V+") pela equipe"});
+ if(r.st==="Recebido")r.st="Em andamento";
+ save();toast("Avaliação salva: risco "+l[0]+", prazo até "+fdt(due(r))+".");render();}
+function shareRec(id){const r=byId(id),l=lv(r);
+ copyText(`Radar Seguro · ${num(r)}\n${TP[r.t].n} · ${r.st}${l?" · risco "+l[0]:""}\n${r.d}\nOnde: ${r.a} › ${r.s}${r.l?" › Linha "+r.l:""}${r.local?" · "+r.local:""}\n${fdt(r.dt)}${open_(r)?" · prazo "+fdt(due(r)):""}${r.feedback?"\nRetorno: "+r.feedback:""}`,
+ "Resumo copiado — cole onde quiser (WhatsApp, e-mail…).");}
+function addAction(id){const r=byId(id),t=$("acT").value.trim(),resp=$("acR").value.trim(),pz=$("acP").value;
+ if(t.length<6){markBad("acT",1);toast("Descreva a ação em poucas palavras.");$("acT").focus();return}
+ const prazo=pz?new Date(pz+"T12:00:00").getTime():due(r);
+ r.ac.push({t,resp:resp||"A definir",pz:prazo,st:"Aberta",dt:Date.now()});
+ r.st="Em andamento";
+ r.hist.push({dt:Date.now(),x:"Ação definida: "+t+(resp?" ("+resp+")":"")});
+ notify(`${num(r)} · ação definida: ${t} · até ${fdt(prazo)}`,0,r.id);save();
+ toast("Ação definida e responsável avisado.");render();}
+function doneAction(id,j){const r=byId(id),a=r.ac[j];
+ openModal(`<h3>✔ Concluir ação</h3><p><b>${esc(a.t)}</b></p>
+ <label for="ev">O que foi feito?</label>
+ <textarea id="ev" rows="3" placeholder="Ex.: painel reparado e testado pela manutenção"></textarea>
+ <div style="text-align:right"><button class="btn s" onclick="closeModal()">Cancelar</button>
+ <button class="btn s g" onclick="modalYes()">Concluir</button></div>`,()=>{
+  const ev=$("ev")?$("ev").value.trim():"";
+  a.st="Concluída";a.ev=ev;a.doneAt=Date.now();
+  r.hist.push({dt:Date.now(),x:"Ação concluída: "+a.t+(ev?" — "+ev:"")});
+  save();toast("Ação concluída."+(r.ac.every(x=>x.st==="Concluída")?" Agora marque como resolvido e dê o retorno.":""));render();});}
+function closeRec(id){const r=byId(id);
+ if(TP[r.t].r&&!r.ac.some(a=>a.st==="Concluída")){toast("Defina e conclua uma ação antes de resolver.");return}
+ if(r.ac.some(a=>a.st!=="Concluída")){toast("Ainda há ação aberta. Conclua todas primeiro.");return}
+ openModal(`<h3>💬 Retorno para quem registrou</h3>
+ <p>Quem registrou precisa saber o que aconteceu — é isso que faz a pessoa registrar de novo na próxima vez.</p>
+ <label for="fb">O que foi feito / decidido?</label>
+ <textarea id="fb" rows="3" placeholder="${r.t==="ideia"?"Ex.: ideia aprovada, pintura das faixas na próxima parada. Obrigado!":"Ex.: proteção trocada e equipe orientada. Obrigado pelo registro!"}"></textarea>
+ <div style="text-align:right"><button class="btn s" onclick="closeModal()">Cancelar</button>
+ <button class="btn s g" onclick="modalYes()">${r.t==="ideia"?"Avaliar ideia":"Resolver"}</button></div>`,()=>{
+  const fb=$("fb")?$("fb").value.trim():"";
+  if(fb.length<8){toast("Escreva um retorno curto para quem registrou.");return false}
+  const prev={st:r.st,closedAt:r.closedAt,feedback:r.feedback};
+  r.st="Resolvido";r.closedAt=Date.now();r.feedback=fb;
+  r.hist.push({dt:Date.now(),x:"Resolvido com retorno: "+fb});
+  notify(`${num(r)} · ✅ resolvido. Retorno da equipe: ${fb}`,0,r.id);
+  save();render();
+  toast("Resolvido, com retorno para quem registrou.",()=>{
+   r.st=prev.st;r.closedAt=prev.closedAt;r.feedback=prev.feedback;r.hist.pop();save();render();});});}
+function recognize(id){const r=byId(id);
+ openModal(`<h3>⭐ Reconhecer atitude boa</h3>
+ <p>Reconhecer na frente da equipe vale mais que qualquer prêmio. Escreva o agradecimento:</p>
+ <label for="fb">Mensagem</label>
+ <textarea id="fb" rows="3">Parabéns! Atitude assim protege todo mundo. Obrigado!</textarea>
+ <div style="text-align:right"><button class="btn s" onclick="closeModal()">Cancelar</button>
+ <button class="btn s g" onclick="modalYes()">Reconhecer</button></div>`,()=>{
+  const fb=$("fb")?$("fb").value.trim():"";
+  r.st="Resolvido";r.closedAt=Date.now();r.feedback=fb;
+  r.hist.push({dt:Date.now(),x:"⭐ Atitude reconhecida pela liderança"});
+  notify(`${num(r)} · ⭐ atitude boa reconhecida. ${fb}`,0,r.id);
+  save();render();toast("⭐ Reconhecido. Isso aparece no mural da tela inicial.");});}
+function reopen(id){const r=byId(id);
+ r.st=r.ac.length?"Em andamento":"Recebido";r.closedAt=null;r.feedback="";
+ r.hist.push({dt:Date.now(),x:"Reaberto para novo tratamento"});
+ save();toast("Registro reaberto.");render();}
+
+/* ===== Fila de tratamento ===== */
+function gest(){let l=R.filter(open_);
+ const counts={todos:l.length,atencao:l.filter(r=>crit(r)||overdue(r)).length,
+  novos:l.filter(r=>r.st==="Recebido").length,vencidos:l.filter(overdue).length,
+  ideias:l.filter(r=>r.t==="ideia").length,atitudes:l.filter(r=>r.t==="atitude").length};
+ if(S.gestF==="atencao")l=l.filter(r=>crit(r)||overdue(r));
+ else if(S.gestF==="novos")l=l.filter(r=>r.st==="Recebido");
+ else if(S.gestF==="vencidos")l=l.filter(overdue);
+ else if(S.gestF==="ideias")l=l.filter(r=>r.t==="ideia");
+ else if(S.gestF==="atitudes")l=l.filter(r=>r.t==="atitude");
+ l.sort((a,b)=>(crit(b)-crit(a))||(overdue(b)-overdue(a))||due(a)-due(b));
+ const chip=(k,label)=>`<button class="chip" aria-pressed="${S.gestF===k}" onclick="S.gestF='${k}';render()">${label} (${counts[k]})</button>`;
+ return `<h2>✅ Tratar registros</h2>
+ <p class="sl">Ordem: atenção máxima e vencidos primeiro. Avalie o risco, defina quem resolve e dê retorno a quem registrou.</p>
+ <div class="chips">${chip("todos","Todos")}${chip("atencao","🔴 Atenção agora")}${chip("vencidos","⏰ Vencidos")}${chip("novos","🆕 Recebidos")}${chip("ideias","💡 Ideias")}${chip("atitudes","⭐ Atitudes")}</div>`
+ +(l.length?`<div class="row k2">${l.map(r=>card(r,r.t==="atitude"
+   ?`<button class="btn s g" onclick="recognize(${r.id})">⭐ Reconhecer</button>`
+   :`<button class="btn s" onclick="S.focusAction=1;det(${r.id})">Avaliar e tratar</button>`)).join("")}</div>`
+  :'<div class="card">Nada nesta fila. 👏</div>');}
+
+/* ===== Painel + pauta da CIPA ===== */
+function repeats(days){const since=Date.now()-days*D,g={};
+ R.forEach(r=>{if(TP[r.t].r&&r.dt>=since){const k=r.a+" › "+r.s+" › "+r.c;
+  g[k]=g[k]||{k,n:0,open:0,last:0};g[k].n++;if(open_(r))g[k].open++;if(r.dt>g[k].last)g[k].last=r.dt;}});
+ return Object.values(g).sort((a,b)=>b.n-a.n||b.open-a.open);}
+function dash(){const since=S.period?Date.now()-S.period*D:0;
+ const P=R.filter(r=>r.dt>=since);
+ const ty={},ct={};P.forEach(r=>{ty[r.t]=(ty[r.t]||0)+1;if(TP[r.t].r)ct[r.c]=(ct[r.c]||0)+1;});
+ const cmx=Math.max(1,...Object.values(ct));
+ const closed=P.filter(r=>r.st==="Resolvido");
+ const onTime=closed.filter(r=>r.closedAt&&r.closedAt<=due(r)).length;
+ const avgDays=closed.length?Math.max(0,Math.round(closed.reduce((s,r)=>s+((r.closedAt||r.dt)-r.dt),0)/closed.length/D)):0;
+ const rep=repeats(90).filter(x=>x.n>=2).slice(0,6);
+ const pchip=(v,label)=>`<button class="chip" aria-pressed="${S.period===v}" onclick="S.period=${v};render()">${label}</button>`;
+ return `<h2>📊 Painel</h2>
+ <p class="sl">As pessoas estão registrando? A equipe resolve no prazo? O que se repete?</p>
+ <div class="chips noprint">${pchip(30,"30 dias")}${pchip(90,"90 dias")}${pchip(180,"6 meses")}${pchip(0,"Tudo")}
+ <button class="chip" onclick="pautaCIPA()">📋 Pauta da CIPA</button>
+ <button class="chip" onclick="exportCSV()">⬇ Planilha</button></div>
+ <div class="row k5">
+ <div class="card kpi"><b>${P.length}</b><span>Registros</span></div>
+ <div class="card kpi"><b>${ty.quase||0}</b><span>Quase acidentes</span></div>
+ <div class="card kpi red"><b>${R.filter(r=>crit(r)||overdue(r)).length}</b><span>Atenção agora / vencidos</span></div>
+ <div class="card kpi"><b>${closed.length?Math.round(onTime/closed.length*100):0}%</b><span>Resolvidos no prazo</span></div>
+ <div class="card kpi"><b>${avgDays}d</b><span>Tempo médio p/ resolver</span></div>
+ </div>
+ <div class="row k2">
+ <div class="card"><h3>🔁 O que se repete (90 dias)</h3>
+ ${rep.length?rep.map(x=>`<p style="margin:0 0 8px"><b>${x.n}x</b> ${esc(x.k)} <small class="sl">· ${x.open} aberto(s) · último ${fdt(x.last)}</small></p>`).join("")
+  :'<p class="sl" style="margin:0">Nada se repetindo. 👏</p>'}
+ <p class="sl" style="margin:8px 0 0">Repetição mostra onde investir: treinamento, equipamento, supervisão ou processo.</p></div>
+ <div class="card"><h3>Assuntos mais registrados</h3>
+ ${Object.keys(ct).sort((x,y)=>ct[y]-ct[x]).slice(0,6).map(c=>`<small>${esc(c)} (${ct[c]})</small><div class="trk"><div class="br" style="width:${Math.round(ct[c]/cmx*100)}%"></div></div>`).join("")||'<p class="sl">Sem registros no período.</p>'}
+ <p class="sl" style="margin:8px 0 0">Ideias: <b>${ty.ideia||0}</b> · Atitudes boas: <b>${ty.atitude||0}</b> · Inspeções da CIPA: <b>${I.length}</b></p></div>
+ </div>
+ <div class="note">Mais registros <b>não</b> é área pior — geralmente é confiança para falar. Nunca use como ranking de culpa.</div>
+ <p class="sl noprint" style="margin:0">Protótipo: dados só neste aparelho, perfis de demonstração no topo.
+ <button class="lnk" style="margin:0;min-height:38px" onclick="backup()">⬇ Cópia</button>
+ <span style="position:relative;display:inline-block"><span class="lnk" style="display:inline-block;margin:0;min-height:38px;pointer-events:none">⬆ Restaurar</span>
+ <input id="restoreFile" type="file" accept=".json,application/json" aria-label="Restaurar cópia" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer" onchange="restore(this)"></span>
+ <button class="lnk" style="margin:0;min-height:38px" onclick="resetDemo()">↺ Exemplos</button></p>`;}
+function pautaCIPA(){const att=R.filter(r=>crit(r)||overdue(r)).sort((a,b)=>due(a)-due(b));
+ const rep=repeats(90).filter(x=>x.n>=2).slice(0,5);
+ const ideias=R.filter(r=>r.t==="ideia"&&open_(r));
+ const atitudes=R.filter(r=>r.t==="atitude"&&open_(r));
+ const insp30=I.filter(x=>Date.now()-x.dt<30*D);
+ const linha=r=>`• ${num(r)} — ${r.d} (${r.a} › ${r.s}${r.l?" › Linha "+r.l:""}) · prazo ${fdt(due(r))}${overdue(r)?" VENCIDO":""}`;
+ S.pauta=
+`PAUTA — REUNIÃO ORDINÁRIA DA CIPA · ${fdt(Date.now())}
+Radar Seguro — percepção de riscos dos trabalhadores (NR-5)
+
+1) ATENÇÃO MÁXIMA E VENCIDOS (${att.length})
+${att.length?att.map(linha).join("\n"):"• Nenhum. 👏"}
+
+2) O QUE CONTINUA SE REPETINDO — 90 DIAS
+${rep.length?rep.map(x=>`• ${x.k} — ${x.n}x (${x.open} aberto(s))`).join("\n"):"• Nada repetido."}
+Decidir: treinamento, equipamento, supervisão ou processo?
+
+3) INSPEÇÕES DO MÊS (${insp30.length})
+${insp30.length?insp30.map(x=>`• ${inum(x.id)} — ${x.a} › ${x.s}: ${x.sum[1]} não conformidade(s), ${x.occ.length} ocorrência(s)`).join("\n"):"• Nenhuma inspeção registrada no mês. Agendar a próxima (área diferente da dos inspetores)."}
+
+4) IDEIAS AGUARDANDO AVALIAÇÃO (${ideias.length})
+${ideias.length?ideias.map(linha).join("\n"):"• Nenhuma."}
+
+5) ATITUDES BOAS PARA RECONHECER (${atitudes.length})
+${atitudes.length?atitudes.map(linha).join("\n"):"• Nenhuma pendente."}
+
+6) PLANO DE TRABALHO DA CIPA
+• Conferir ações vencidas e responsáveis.
+• Atualizar o mapa de riscos com o que os registros mostraram.
+• Definir a próxima inspeção cruzada e a divulgação do mês (DDS/cartaz).
+
+Ata: registrar decisões, responsáveis e prazos, e divulgar aos trabalhadores.`;
+ openModal(`<h3>📋 Pauta da reunião da CIPA</h3>
+ <p class="sl">Gerada dos dados do Radar Seguro, no espírito da NR-5: acompanhar perigos, ouvir a percepção dos trabalhadores e manter o plano de trabalho.</p>
+ <textarea id="pautaTxt" rows="16" readonly>${esc(S.pauta)}</textarea>
+ <div style="text-align:right"><button class="btn s" onclick="closeModal()">Fechar</button>
+ <button class="btn s g" onclick="copyText(S.pauta,'Pauta copiada — cole na ata ou no e-mail.')">📋 Copiar pauta</button></div>`);}
+function backup(){download("radar-seguro-backup.json",JSON.stringify({R,I,N,role:S.role},null,1),"application/json");
+ toast("Cópia de segurança baixada.");}
+function restore(el){const f=el.files[0];if(!f)return;
+ f.text().then(txt=>{try{const d=JSON.parse(txt);
+   if(!Array.isArray(d.R)||!Array.isArray(d.I))throw new Error("formato");
+   R=d.R;I=d.I;N=d.N||[];save();toast("Cópia restaurada: "+R.length+" registro(s).");go("home");}
+  catch(e){toast("Esse arquivo não é uma cópia válida do Radar Seguro.")}});
+ el.value="";}
+function resetDemo(){confirmModal("Voltar aos exemplos?",
+ "Os registros deste aparelho serão apagados e os exemplos voltam. Baixe uma cópia antes, se quiser guardar.",
+ "Apagar e restaurar",()=>{try{localStorage.removeItem("radarSeguroV3")}catch(e){}
+  seed();R.forEach(r=>{r.ac=r.ac||[];r.fotos=r.fotos||[];r.hist=r.hist||[];r.imm=r.imm||[]});
+  toast("Exemplos restaurados.");go("home");});}
+
+/* ===== Inspeção da CIPA ===== */
+function insp(){const can=S.role==="CIPA";
+ return `<h2>🔎 Inspeções da CIPA</h2>
+ <p class="sl">${can?"Inspecione uma área diferente da sua. Cada problema vira um registro para a equipe tratar.":"Você está vendo as inspeções da CIPA. Quem inspeciona é a CIPA; o SESMT acompanha e ajuda a tratar os problemas."}</p>
+ ${can?'<button class="btn p noprint" style="margin:0 0 14px" onclick="newI()">+ Nova inspeção</button>':""}`
+ +(I.length?`<div class="row k2">${I.slice().reverse().map(x=>`<article class="card item" style="--c:#0b3d5c">
+  <div class="ttl"><b>🔎 ${inum(x.id)}</b><span>${fdt(x.dt)}</span></div>
+  <dl class="meta"><dt>Inspetores</dt><dd>${esc(x.ins)} (${esc(x.or)})</dd>
+  <dt>Inspecionado</dt><dd>${esc(x.a)} › ${esc(x.s)}${x.l?" › Linha "+esc(x.l):""}</dd></dl>
+  <div style="margin-top:8px">${bd("✔ "+x.sum[0]+" ok","#1e7a34")}${bd((x.sum[1]?"⚠ ":"")+x.sum[1]+" problema(s)",x.sum[1]?"#b42318":"#475569")}${bd(x.sum[2]+" N/A","#475569")}</div>
+  ${x.obs?`<p>${esc(x.obs)}</p>`:""}
+  ${x.fg.length?`<div class="ph gal">${x.fg.map((u,j)=>`<img src="${u}" alt="Foto ${j+1}" onclick="showPhoto(this.src)">`).join("")}</div>`:""}
+  <button class="lnk" onclick="idet(${x.id})">Ver inspeção</button>
+  ${x.occ.map(o=>byId(o)?`<button class="lnk" onclick="det(${o})">${num(byId(o))}</button>`:"").join("")}
+  </article>`).join("")}</div>`:'<div class="card">Nenhuma inspeção ainda.</div>');}
+function idet(id){S.insId=id;go("idetail")}
+function idetail(){const x=I.find(y=>y.id===S.insId);if(!x)return insp();
+ const lab={C:["✔ Ok","#1e7a34"],NC:["⚠ Problema","#b42318"],NA:["N/A","#475569"]};
+ return `<button class="btn s noprint" onclick="go('insp')">← Voltar</button>
+ <h2 style="margin-top:12px">🔎 ${inum(x.id)}</h2>
+ <p class="sl">${fdt(x.dt)} · ${esc(x.ins)} (${esc(x.or)}) · inspecionado: ${esc(x.a)} › ${esc(x.s)}${x.l?" › Linha "+esc(x.l):""}</p>
+ <div class="row k2"><div class="card"><h3>Checklist</h3><div class="tblwrap">
+ <table><tr><th>Item</th><th>Resultado</th><th>O que foi encontrado</th></tr>
+ ${x.itens.map(it=>`<tr><td>${esc(it.c)}</td><td>${bd(lab[it.v][0],lab[it.v][1])}</td>
+ <td style="text-align:left">${esc(it.d||"—")}${it.v==="NC"&&it.g?"<br><small>Gravidade: "+esc(it.g)+"</small>":""}</td></tr>`).join("")}
+ </table></div>
+ ${x.obs?`<p><b>Observações:</b> ${esc(x.obs)}</p>`:""}
+ ${x.fg.length?`<h3 style="margin-top:12px">Fotos</h3><div class="ph gal">${x.fg.map((u,j)=>`<img src="${u}" alt="Foto ${j+1}" onclick="showPhoto(this.src)">`).join("")}</div>`:""}
+</div>
+ <div><h3>Registros gerados (${x.occ.length})</h3>
+ ${x.occ.length?`<div class="row">${x.occ.map(o=>byId(o)?card(byId(o)):"").join("")}</div>`
+  :'<div class="card">Nenhum problema encontrado. 👏</div>'}</div></div>`;}
+function newI(){if(S.role!=="CIPA"){toast("Quem realiza a inspeção é a CIPA.");return}S.chk={};S.fotos={};go("iform")}
+function ck(i,v){S.chk[i]=v;
+ [...$("k"+i).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+ $("x"+i).style.display=v==="NC"?"block":"none";updProg();}
+function updProg(){const done=CHK.filter((c,i)=>S.chk[i]).length,bar=$("iprog"),txt=$("iprogt");
+ if(bar)bar.style.width=Math.round(done/CHK.length*100)+"%";
+ if(txt)txt.textContent=done+" de "+CHK.length+" itens conferidos";}
+function allOk(){CHK.forEach((c,i)=>ck(i,"C"));toast("Tudo marcado como ok. Ajuste só o que tiver problema.")}
+function iform(){const ar='<option value="">Selecione</option>'+Object.keys(AREAS).map(a=>`<option>${a}</option>`).join("");
+ return `<h2>🔎 Nova inspeção</h2>
+ <p class="sl">Hoje, ${fdt(Date.now())}. Inspecione uma área diferente da sua.</p>
+ <div class="card"><div class="fg">
+ <div class="w"><label for="fi">Quem está inspecionando *</label><input id="fi" placeholder="Ex.: Nome 1 e Nome 2"></div>
+ <div><label for="fo">Área de vocês *</label><select id="fo">${ar}</select></div><div></div>
+ <div><label for="fa">Área inspecionada *</label><select id="fa" onchange="fillS()">${ar}</select></div>
+ <div><label for="fs">Setor *</label><select id="fs" onchange="fillL()"><option value="">Selecione a área</option></select></div>
+ <div id="wl" style="display:none"><label for="fl">Linha *</label><select id="fl"></select></div>
+ </div>
+ <h3 style="margin-top:20px">Olhe com calma, item por item</h3>
+ <p class="sl" id="iprogt" style="margin-bottom:4px">0 de ${CHK.length} itens conferidos</p>
+ <div class="prog"><i id="iprog" style="width:0%"></i></div>
+ <button class="chip" onclick="allOk()">✔ Está tudo ok</button>
+ <div style="height:12px"></div>
+ ${CHK.map((c,i)=>`<div class="card" style="margin-bottom:10px;box-shadow:none"><b>${c}</b>
+ <div class="pick" id="k${i}" role="group" aria-label="${esc(c)}" style="margin-top:6px">
+ ${[["C","✔ Ok"],["NC","⚠ Problema"],["NA","N/A"]].map(([v,t])=>`<button type="button" style="font-size:14.5px" data-v="${v}" aria-pressed="false" onclick="ck(${i},'${v}')">${t}</button>`).join("")}</div>
+ <div id="x${i}" style="display:none">
+ <label for="d${i}">Qual é o problema? *</label><input id="d${i}" placeholder="Descreva em uma frase">
+ <label for="g${i}">Gravidade</label><select id="g${i}">${Object.keys(GR).map(g=>`<option${g==="Moderado"?" selected":""}>${g}</option>`).join("")}</select>
+ ${pbox("i"+i)}</div></div>`).join("")}
+ <label for="fobs">Como estava a área no geral?</label><textarea id="fobs" rows="3"></textarea>
+ <label>Foto geral (opcional)</label>${pbox("g")}
+ <button class="btn p" onclick="sendI()">Registrar inspeção</button></div>`;}
+function sendI(){const or=$("fo").value,a=$("fa").value,s=$("fs").value,ins=$("fi").value.trim();
+ const okI=markBad("fi",ins.length<3),okO=markBad("fo",!or),okA=markBad("fa",!a),okS=markBad("fs",!s);
+ const needLine=LINHAS[a+"|"+s],okL=markBad("fl",needLine&&!$("fl").value);
+ if(!okI||!okO||!okA||!okS||!okL){toast("Falta preencher o que está em vermelho.");
+  const first=document.querySelector(".bad");if(first){first.focus();first.scrollIntoView({behavior:"smooth",block:"center"})}return;}
+ if(or===a){toast("Inspeção cruzada: inspecione uma área diferente da sua.");return;}
+ const missing=CHK.findIndex((c,i)=>!S.chk[i]);
+ if(missing>=0){toast("Falta conferir: "+CHK[missing]);$("k"+missing).scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const bad=CHK.findIndex((c,i)=>S.chk[i]==="NC"&&$("d"+i).value.trim().length<8);
+ if(bad>=0){markBad("d"+bad,1);toast("Descreva o problema: "+CHK[bad]);$("d"+bad).focus();return;}
+ const catOf=c=>c.startsWith("EPI")?"EPI":c.startsWith("Máquinas")?"Máquina/proteção":
+  c.startsWith("Piso")?"Piso e organização":c.startsWith("Passagens")?"Empilhadeira/trânsito":
+  c.startsWith("Parte elétrica")?"Eletricidade":c.startsWith("Emergência")?"Emergência":"Produto químico";
+ const l=needLine?$("fl").value:"",now=Date.now(),id=I.length?Math.max(...I.map(x=>x.id))+1:1,occ=[];let cr=0;
+ const itens=CHK.map((c,i)=>({c,v:S.chk[i],d:S.chk[i]==="NC"?$("d"+i).value.trim():"",g:S.chk[i]==="NC"?$("g"+i).value:""}));
+ itens.forEach((it,i)=>{if(it.v!=="NC")return;
+  const [p,v]=GR[it.g],cat=catOf(it.c);
+  const n=R.filter(r=>now-r.dt<90*D&&r.c===cat&&TP[r.t].r&&r.s===s).length;
+  const r={id:R.length?Math.max(...R.map(x=>x.id))+1:1,t:"perigo",a,s,l,c:cat,d:it.d,local:"",imm:[],
+   urg:it.g==="Crítico"?"agora":"hoje",p,v,st:"Recebido",n,dt:now,me:0,insp:id,
+   fotos:(S.fotos["i"+i]||[]).slice(),ac:[],feedback:"",
+   hist:[{dt:now,x:"Registrado na inspeção da CIPA "+inum(id)},
+         {dt:now,x:it.g==="Crítico"?"🔴 Alerta imediato ao gestor e ao SESMT":"Gestor da área avisado"}]};
+  R.push(r);occ.push(r.id);
+  if(it.g==="Crítico"){cr++;notify(`${num(r)} · ${s} · problema crítico na inspeção ${inum(id)}`,1,r.id);}});
+ const k=n=>itens.filter(it=>it.v===n).length;
+ I.push({id,dt:now,or,a,s,l,ins,obs:$("fobs").value.trim(),sum:[k("C"),k("NC"),k("NA")],occ,fg:(S.fotos.g||[]).slice(),itens});
+ notify(`${inum(id)} · ${a} › ${s} · ${occ.length} registro(s) da inspeção da CIPA`,0,0,id);
+ save();
+ toast(`${inum(id)} registrada. ${occ.length} registro(s) para a equipe tratar.${cr?" Alerta crítico enviado.":""}`);
+ idet(id);}
+
+/* ===== Avisos ===== */
+function notif(){const list=N.map((n,j)=>({n,j})).filter(x=>notifVisible(x.n));
+ return `<h2>🔔 Avisos</h2>
+ <p class="sl">Na versão da empresa, chegam no celular/Teams/e-mail de quem precisa agir.</p>
+ ${list.length?`<div class="chips"><button class="chip" onclick="N.forEach(n=>{if(notifVisible(n))n.read=1});save();render()">✔ Marcar como lidos</button>
+ <button class="chip" onclick="N=N.filter(n=>!n.read||!notifVisible(n));save();render()">Limpar lidos</button></div>`:""}
+ ${list.length?list.map(({n,j})=>`<div class="card item" style="--c:${n.c?"#b42318":"#c2410c"};margin-bottom:12px;${n.read?"opacity:.72":""}">
+ ${n.c?'<div class="ban">🔴 URGENTE</div>':"<b>🚨 Novo registro</b><br>"}
+ ${esc(n.x)}<br><small class="sl">${fdtH(n.dt)}${n.read?" · lido":" · não lido"}</small><br>
+ <button class="btn s" onclick="openNotif(${j})">Abrir</button></div>`).join("")
+ :'<div class="card">Nenhum aviso para você.</div>'}`;}
+function openNotif(j){const n=N[j];if(!n)return;n.read=1;save();
+ if(n.rid&&byId(n.rid))det(n.rid);
+ else if(n.iid)idet(n.iid);
+ else go(canTreat()?"gest":"hist");}
+
+/* ===== Navegação ===== */
+const NAVS={
+ Colaborador:[["home","🏠","Início"],["hist","📋","Meus registros"]],
+ Gestor:[["home","🏠","Início"],["gest","✅","Tratar"],["hist","📋","Registros"],["dash","📊","Painel"]],
+ SESMT:[["home","🏠","Início"],["gest","✅","Tratar"],["hist","📋","Registros"],["insp","🔎","Inspeções"],["dash","📊","Painel"]],
+ CIPA:[["home","🏠","Início"],["insp","🔎","Inspeção"],["hist","📋","Registros"],["dash","📊","Painel"]]};
+function render(){
+ if((S.scr==="insp"||S.scr==="idetail")&&S.role!=="CIPA"&&S.role!=="SESMT")S.scr="home";
+ if(S.scr==="iform"&&S.role!=="CIPA")S.scr=(S.role==="SESMT"?"insp":"home");
+ const v={home,form,hist,gest,dash,notif,detail,insp,iform,idetail,done};
+ $("app").innerHTML=(v[S.scr]||home)();
+ if(S.scr==="hist")hl();
+ if(S.scr==="form"){initForm();if(S.fotos.form)drawF("form");}
+ const active={form:"home",done:"home",detail:S.prev,iform:"insp",idetail:"insp",notif:""}[S.scr]||S.scr;
+ $("nav").innerHTML=NAVS[S.role].map(n=>`<button ${active===n[0]?'aria-current="page"':""} onclick="go('${n[0]}')"><span aria-hidden="true">${n[1]}</span>${n[2]}</button>`).join("");
+ const u=unread();$("cnt").style.display=u?"block":"none";$("cnt").textContent=u;
+ if(S.focusAction&&S.scr==="detail"){S.focusAction=0;
+  setTimeout(()=>{const e=$("acT");if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.focus()}},60);}}
+$("role").value=S.role;
+$("role").onchange=function(){S.role=this.value;S.fT="";S.fS="";S.q="";S.onlyAtt=0;save();
+ go(NAVS[S.role][0][0]);toast("Perfil de demonstração: "+S.role);};
+$("bell").onclick=()=>go("notif");
+render();
+</script>
+</body>
+</html>
